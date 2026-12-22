@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="description" content="規劃日本自由行旅費，依消費偏好比較超支風險，扣除已有日圓，試算出發前還要換多少現金。">
+<title>旅算手帖｜日本旅費規劃</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<a class="skip" href="#content">跳至主要內容</a>
+<header class="mast">
+  <div class="wrap mastin">
+    <a class="brand" href="#home" aria-label="旅算手帖首頁"><img src="assets/mark.svg" alt="" width="36" height="36">旅算手帖</a>
+    <nav aria-label="主要導覽">
+      <a href="#home" aria-current="page">首頁</a>
+      <a href="#planner">預算規劃</a>
+      <a href="#risk">風險分析</a>
+      <a href="#cash">現金與刷卡</a>
+      <a href="#journal">每日記帳</a>
+      <a href="#research">研究數據</a>
+    </nav>
+    <button class="outline" id="export"><i data-icon="download"></i>匯出計畫</button>
+  </div>
+</header>
+<noscript>請在瀏覽器啟用 JavaScript，以使用旅費試算和研究圖表。</noscript>
+<main id="content" tabindex="-1">
+<section id="home" class="page">
+  <div class="cover wrap">
+    <div class="cover-copy">
+      <div class="eyebrow" lang="en">Travel Budget Japan</div>
+      <h1>日本旅費規劃</h1>
+      <p>從行前預算、換匯，到旅途中的每日記帳。</p>
+      <div class="actions">
+        <a class="btn" href="#planner">開始規劃<i data-icon="arrow"></i></a>
+        <a class="btn outline" href="#journal"><i data-icon="book"></i>每日記帳</a>
+      </div>
+    </div>
+    <div class="coast">
+      <button id="view-photo" class="snapshot" type="button" aria-label="放大海岸電車插畫，查看封面影像來源">
+        <img src="assets/coast.png" width="1774" height="887" alt="沿著湘南海岸行駛的綠色電車，AI 生成的淡彩插畫">
+      </button>
+      <div class="caption">
+        <span>湘南海岸</span>
+        <a class="boarding" href="#journal" aria-label="前往每日記帳查看旅行日期">
+          <i data-icon="calendar"></i><time id="cover-date"></time><span class="dot-divider">·</span><span><b id="cover-days">05</b> 天</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap overview">
+    <div class="spread"><div class="inline"><h2>旅費總覽</h2><span class="tag" id="example">範例試算</span></div>
+      <a class="link" href="#planner"><i data-icon="edit"></i>調整預算</a></div>
+    <div id="ticket"></div>
+    <div id="home-charts" class="duo"></div>
+    <div class="footnote"><i data-icon="info"></i>日本境內旅費不含國際機票。試算設定在重新載入後重設，帳本另存於這台裝置。<a href="#research">研究方法</a></div>
+  </div>
+</section>
+
+<section id="planner" class="page wrap interior" hidden>
+  <div class="heading">
+    <div><div class="kicker">01 / BUDGET PLANNER</div><h1>預算規劃</h1><p>先用參考值試算，或依行程調整六類支出。</p></div>
+    <button type="button" id="reset" class="outline"><i data-icon="reset"></i>重設試算</button>
+  </div>
+  <form id="form" novalidate>
+    <div class="planner-grid">
+      <div class="paper">
+        <h2><i data-icon="wallet"></i>旅行總預算</h2>
+        <label for="budget">可用日圓</label>
+        <div class="amount"><span>¥</span><input type="number" id="budget" min="0" max="2000000" step="1" value="200000" required inputmode="numeric"></div>
+        <input type="range" aria-label="拖曳調整總預算（日圓）" id="budget-slide" min="0" max="2000000" step="1000" value="200000">
+        <div class="twocol money">
+          <label>手動匯率 <span class="unit">台幣／日圓</span><input id="rate" type="number" min="0.0001" max="10" step="any" value="0.22" inputmode="decimal" aria-describedby="rate-preview"></label>
+          <label>台幣預算 <span class="unit">約 NT$</span><input id="twd" type="number" min="0" step="any" inputmode="decimal" value="44000"></label>
+        </div>
+        <small id="rate-preview"></small><small>匯率 0.22 為示例，非即時報價。清空可只用日圓。</small>
+        <hr>
+        <fieldset><legend>支出波動度</legend>
+          <div class="switch">
+            <label><input type="radio" name="cv" value="0.1">低 10%</label>
+            <label><input type="radio" name="cv" value="0.2" checked>中 20%</label>
+            <label><input type="radio" name="cv" value="0.3">高 30%</label>
+          </div>
+          <p id="cv-copy" class="hint"></p>
+          <small>變異係數（CV）為浮動支出的標準差除以平均值。波動度越高，所需緩衝通常越多。</small>
+        </fieldset>
+      </div>
+      <div class="paper">
+        <h2><i data-icon="tune"></i>消費偏好</h2>
+        <p class="hint">餐飲至少保留 70%，代表最多能省三成。重要度分 1 到 5 級，越高越優先保留。</p>
+        <div class="edithead"><span>消費類別</span><span>預期支出（日圓）</span><span>最低保留</span><span>重要度</span></div>
+        <div id="editor"></div>
+        <div class="spread subtotal">原始預期支出<b id="base-sum"></b></div>
+        <small>住宿按輸入金額固定保留。其餘類別若不想削減，可設為 100%。</small>
+      </div>
+    </div>
+    <div id="form-error" class="alert" role="alert" hidden></div>
+    <div class="planbar">
+      <div aria-live="polite"><b id="status"></b><div id="plan-note"></div><span id="update-banner" hidden>正在更新試算…</span></div>
+      <button type="submit">查看風險分析<i data-icon="arrow"></i></button>
+    </div>
+  </form>
+</section>
+
+<section id="risk" class="page wrap interior" hidden>
+  <div class="heading">
+    <div><div class="kicker">02 / RISK ANALYSIS</div><h1>風險分析</h1><p id="scenario"></p></div>
+    <a class="btn outline" href="#planner"><i data-icon="edit"></i>調整預算</a>
+  </div>
+  <div id="result-body" aria-live="polite"></div>
+  <div id="suggestion-body"></div>
+  <div id="compare-body"></div>
+  <div class="bottom"><a href="#research" class="link">了解風險計算方式<i data-icon="arrow"></i></a>
+    <a class="btn" href="#cash">規劃現金與刷卡<i data-icon="arrow"></i></a></div>
+</section>
+
+<section id="cash" class="page wrap interior" hidden>
+  <div class="heading"><div><div class="kicker">03 / CASH &amp; CARD</div><h1>現金與刷卡</h1><p id="cash-context"></p></div>
+    <a class="btn outline" href="#planner"><i data-icon="edit"></i>調整預算</a></div>
+  <div id="cash-error" class="alert" role="alert" hidden></div>
+  <div id="cash-results" aria-live="polite"></div>
+  <div class="cashgrid">
+    <div class="paper settings">
+      <div class="spread"><h2><i data-icon="tune"></i>付款設定</h2><button class="link" id="reset-cash"><i data-icon="reset"></i>重設</button></div>
+      <div class="twocol">
+        <label>付款偏好<select id="cash-profile">
+          <option value="balanced">均衡型</option><option value="cash">現金型</option><option value="card">信用卡型</option><option value="custom">自訂型</option>
+        </select></label>
+        <label>已有日圓（¥）<input id="cash-owned" value="0" type="number" inputmode="numeric" min="0" max="2000000" step="1"></label>
+      </div>
+      <label for="cash-coverage">目標現金充足率</label>
+      <select id="cash-coverage"><option value="80">80%　減少換匯</option><option value="90">90%　平衡風險</option><option value="95" selected>95%　增加緩衝</option></select>
+      <small>先扣除已有日圓，再將需換金額進位到千日圓。</small>
+      <hr>
+      <h3>各類消費的現金比例</h3><small>拖曳或輸入比例就會切換為自訂型，餘額以信用卡支付。</small>
+      <div id="cash-ratios"></div>
+    </div>
+    <div class="cash-right">
+      <div class="paper"><h2>現金與刷卡占比</h2><div id="payment-chart"></div></div>
+      <div class="paper"><h2>換匯策略比較</h2><p class="hint">點選策略，比較換匯金額、現金不足的機率和旅後餘額。</p><div id="cash-strategies"></div></div>
+    </div>
+  </div>
+  <div id="cash-detail"></div>
+  <div class="footnote"><i data-icon="info"></i>現金不足與總旅費超支是不同事件。未納入手續費、買賣匯差或商家刷卡限制，出發前請確認付款方式。</div>
+  <button id="cash-peek" hidden></button>
+  <div class="bottom"><a class="link" href="#journal">前往每日記帳<i data-icon="arrow"></i></a><button id="export-cash"><i data-icon="download"></i>匯出我的計畫</button></div>
+</section>
+
+<section id="journal" class="page wrap interior" hidden>
+  <div class="heading">
+    <div><div class="kicker">04 / DAILY JOURNAL</div><h1>每日記帳</h1></div>
+    <div class="actions"><button id="trip-button" class="outline"><i data-icon="tune"></i>行程設定</button><button id="backup-button" class="outline"><i data-icon="download"></i>帳本備份</button></div>
+  </div>
+  <div id="storage-message" role="alert" class="alert" hidden></div>
+  <div class="day-select">
+    <button type="button" id="day-prev" class="direction" aria-label="前一天"><i data-icon="left"></i></button>
+    <div id="days" role="group" aria-label="選擇記帳日"></div>
+    <button type="button" id="day-next" class="direction" aria-label="後一天"><i data-icon="arrow"></i></button>
+  </div>
+  <div class="journal-grid">
+    <div class="ledger">
+      <div id="journal-stats" aria-live="polite"></div>
+      <details class="math"><summary>每日額度計算方式</summary><p>帳本總預算扣除前期支出後，平均分配至當日及剩餘天數，取整至日圓。當日額度扣除當日支出即為餘額。次日額度隨本日結餘或超支調整。整趟餘額、現金及刷卡統計包含所有已登錄的消費。</p><p>記帳與試算分開保存。行程設定可帶入目前試算的總預算與攜帶現金，也可直接輸入實際金額。</p></details>
+    </div>
+    <form class="memo" id="spend-form" novalidate>
+      <div class="spread"><h2 id="form-title">記一筆消費</h2><span id="memo-day"></span></div>
+      <label class="memo-amount"><span>金額（日圓）</span><span class="yen-input">¥ <input aria-label="消費金額（日圓）" id="expense" type="number" inputmode="numeric" min="1" max="99999999" step="1" placeholder="0" required></span></label>
+      <fieldset><legend>消費類別</legend><div id="cats"></div></fieldset>
+      <div class="payline"><fieldset><legend>付款方式</legend>
+        <div class="switch">
+          <label><input type="radio" name="payment" checked value="cash"><i data-icon="wallet"></i>現金</label>
+          <label><input type="radio" name="payment" value="card"><i data-icon="card"></i>刷卡</label>
+        </div>
+      </fieldset>
+      <label>備註<input type="text" id="memo" maxlength="160" placeholder="例如，午餐拉麵"></label></div>
+      <div role="alert" id="expense-error" class="alert" hidden></div>
+      <div class="actions"><button type="submit" id="add-entry"><i data-icon="plus"></i><span>新增消費</span></button><button type="button" id="cancel-edit" class="outline" hidden>取消</button></div>
+    </form>
+  </div>
+  <div class="logsheet"><div class="spread"><h2>消費紀錄 <span class="count" id="entry-count"></span></h2>
+    <label class="toggle-all"><input type="checkbox" id="show-all">顯示整趟</label></div>
+    <div id="entries"></div>
+    <div class="spread log-bottom"><small id="save-status"></small><button id="expense-csv" class="link"><i data-icon="download"></i>下載整趟明細 CSV</button></div>
+  </div>
+  <div id="stamp" role="status" hidden></div>
+</section>
+
+<dialog id="trip-dialog" aria-labelledby="trip-title">
+  <div class="spread"><h2 id="trip-title">行程設定</h2><button class="close" aria-label="關閉"><i data-icon="close"></i></button></div>
+  <form id="trip-form">
+    <div class="twocol"><label>出發日<input id="start" type="date" required min="1900-01-01" max="9998-12-31"></label>
+      <label>旅行天數<input id="duration" type="number" inputmode="numeric" min="1" max="365" step="1" required></label></div>
+    <div class="twocol"><label>帳本總預算（日圓）<input id="trip-budget" type="number" inputmode="numeric" min="0" max="99999999" required></label>
+      <label>起始現金（日圓）<input id="trip-cash" type="number" inputmode="numeric" min="0" max="99999999" required></label></div>
+    <button id="use-plan" type="button" class="link"><i data-icon="arrow"></i>帶入目前試算的總預算與攜帶現金</button>
+    <p class="hint">調整出發日會依相同天次平移所有帳目日期。縮短行程時，必須保留已有消費的天次。修改這裡不影響原本試算。</p>
+    <div role="alert" id="trip-error" class="alert" hidden></div><button type="submit">儲存行程<i data-icon="arrow"></i></button>
+  </form>
+</dialog>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <div class="spread"><h2 id="backup-title">帳本備份與還原</h2><button class="close" aria-label="關閉"><i data-icon="close"></i></button></div>
+  <p>帳本儲存在此瀏覽器，本站不會主動上傳。共用裝置請避免記錄敏感資訊。搬移檔案、換裝置或清除瀏覽資料前，請下載 JSON 備份。備份包含行程、金額和所有備註。</p>
+  <button id="backup"><i data-icon="download"></i>下載 JSON 備份</button>
+  <hr><label>選擇要還原的帳本<input type="file" accept=".json,application/json" id="restore-file"></label>
+  <p id="preview" role="status">檔案會先在本機檢查，確認前不會變更帳本。</p>
+  <button id="restore" hidden>確認還原並取代目前帳本</button>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <div class="spread"><h2 id="delete-title">刪除這筆消費？</h2><button class="close" aria-label="關閉"><i data-icon="close"></i></button></div>
+  <p id="delete-note"></p><div class="actions"><button id="confirm-delete">刪除</button><button id="keep-entry" class="outline">保留</button></div>
+</dialog>
+
+<section id="research" class="page wrap interior" hidden>
+  <div class="heading"><div><div class="kicker">05 / RESEARCH</div><h1>研究數據</h1><p>歷年消費與 R 模擬結果固定，不隨個人預算變動。</p></div></div>
+  <div class="duo">
+    <div class="paper"><div class="spread"><h2>歷年旅遊消費</h2><span class="tag">每趟日圓</span></div>
+      <div id="annual"></div><p class="hint">縱軸從 18 萬日圓起算。年度平均值的變化無法代表個人花費波動。</p></div>
+    <div class="paper"><h2>2025 年六類消費</h2><div id="category-chart"></div><small>逐類取整後合計 ¥181,768，各類先加總再取整為 ¥181,769。</small></div>
+  </div>
+  <div class="paper histpaper">
+    <div class="spread"><h2>蒙地卡羅支出分布</h2><span class="tag">R 模擬・10,000 次</span></div>
+    <p class="hint">波動度 20%，預算 ¥200,000，住宿固定。選取柱狀圖可查看各支出區間出現的次數。</p>
+    <div id="histogram"></div>
+  </div>
+  <div class="duo">
+    <div class="paper"><h2>原始超支率｜理論與模擬</h2><div id="risk-chart"></div>
+      <small>用未取整的 2025 年金額計算。各情境亂數種子均為 42，抽樣結果可能偏離理論值。</small></div>
+    <div class="paper"><h2>調整前後｜配對模擬</h2><div id="paired-chart"></div>
+      <small>各類先取整，每組 10,000 次。CV 10%、20%、30% 的亂數種子依序為 1152、1153、1154。與原始超支率圖使用不同樣本，兩個方案的調整後風險相同。</small></div>
+  </div>
+  <div class="methods paper">
+    <h2>資料來源與限制</h2>
+    <p>日本政府觀光局（JNTO）2023–2025 年旅遊消費統計，由研究者下載。匯出表未保留國別及旅行目的，無法確認樣本是否限於臺灣休閒旅客。圖表由研究者依彙整結果繪製。原始資料的使用及再散布須依來源機構規範。</p>
+    <details><summary>超支機率的定義與假設</summary>以一趟日本境內旅行為單位，天數不指定，不含國際機票。住宿固定，其他五類總額乘上平均為 1 的對數常態隨機變數。總支出嚴格大於預算才算超支。波動度 10%、20%、30% 是情境假設，無法直接推估真實旅客的個人超支率。</details>
+    <details><summary>兩種分配方案的風險比較</summary>固定住宿費及預期支出總額後，其他五類支出共用同一波動因子，因此兩方案的總支出分布與超支機率相同。方案 A 依原金額比例削減，方案 B 以重要度加權，讓各類削減比例平方的加權總和最小。兩者均遵守最低保留金額。加權偏好損失衡量支出偏離程度，無法推論實際滿意度。</details>
+    <details><summary>現金充足率與預期餘額</summary>依方案 B 逐類拆分現金與刷卡，兩者的浮動部分共用同一波動因子。依目標分位數備足現金，扣除手邊日圓後，以千日圓為換匯單位。預期餘額為各情境下剩餘現金的平均（最低為零），不等於換匯損失。付款比例為示例，未考慮手續費、即時匯率或店家付款限制。</details>
+    <details><summary>封面影像來源</summary>湘南海岸電車插畫與東京街景均為 AI 生成的意象圖。兩者僅供視覺設計使用。</details>
+  </div>
+</section>
+</main>
+<footer><div class="wrap spread"><a id="project-return" hidden>旅算手帖　／　專案概述</a><a href="#research">資料來源與模型限制<i data-icon="arrow"></i></a></div></footer>
+
+<dialog id="out-dialog" aria-labelledby="out-title">
+  <div class="spread"><h2 id="out-title">匯出旅費計畫</h2><button class="close" aria-label="關閉"><i data-icon="close"></i></button></div>
+  <div id="export-note"></div>
+  <div id="export-buttons"><button id="csv"><i data-icon="download"></i>下載規劃表（CSV）</button>
+    <button class="outline" id="print"><i data-icon="printer"></i>列印或另存 PDF</button>
+    <small>如需 PDF，請在列印視窗將目的地選為「另存為 PDF」。</small></div>
+</dialog>
+<dialog id="photo-dialog" aria-labelledby="photo-title">
+  <div class="spread"><h2 id="photo-title">湘南海岸</h2><button class="close" aria-label="關閉"><i data-icon="close"></i></button></div>
+  <img src="assets/coast.png" alt="海邊的電車"><small>以湘南海岸為靈感的 AI 淡彩插畫。</small>
+  <details><summary>東京街角</summary><img src="assets/street.png" loading="lazy" alt="東京街道意象"><small>AI 生成的東京街景意象。</small></details>
+  <p id="photo-state" role="status"></p>
+</dialog>
+<div id="tooltip" role="tooltip" hidden></div>
+<article id="print-sheet"></article>
+<script src="model.js"></script>
+<script src="cash-model.js"></script>
+<script src="research.js"></script>
+<script src="charts.js"></script>
+<script src="cash-ui.js"></script>
+<script src="app.js"></script>
+<script src="export.js"></script>
+<script src="ledger.js"></script>
+<script src="journal.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
